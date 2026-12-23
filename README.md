@@ -29,7 +29,6 @@ Harbor (harbor run -n 4)
 |------|-------------|
 | `tianshu_harbor_agent.py` | Harbor `BaseAgent` adapter, localhost `aiohttp` container bridge, and concurrent user slot pool |
 | `tianshu_server_runner.mjs` | Primary runner connecting to Tianshu Server `/ws` with `reverse-mcp` tool registration and SQLite token aggregation |
-| `tianshu_runner.mjs` | Legacy standalone runner invoking Tianshu's embedded `runAgentLoop` directly without a running server |
 | `run_eval.sh` | Convenience wrapper around `harbor run` |
 | `watch_eval.sh` | Progress monitor and optional `--auto-resume` watchdog |
 | `abort_eval_sessions.mjs` | Emergency cleanup utility to abort and archive active `frontier-eval*` server sessions |
@@ -53,7 +52,6 @@ Harbor (harbor run -n 4)
 MODEL="google/gemini-2.5-pro" \
 CONCURRENCY=4 \
 LIMIT=all \
-TIANSHU_RUNNER_MODE=server \
 TIANSHU_EVAL_PARALLEL_USERS=8 \
 ./run_eval.sh --job-name full-62
 ```
@@ -80,7 +78,6 @@ pkill -TERM -f "tianshu_server_runner"
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `TIANSHU_SERVER_URL` | `http://localhost:3110` | Running Tianshu Server URL |
-| `TIANSHU_RUNNER_MODE` | `server` | `server` (`tianshu_server_runner.mjs`) or `embedded` (`tianshu_runner.mjs`) |
 | `TIANSHU_EVAL_TENANT` | `frontier-eval` | Tenant slug used for evaluation |
 | `TIANSHU_EVAL_USER` | `frontier-eval` | Base username prefix for concurrent slot users |
 | `TIANSHU_EVAL_PARALLEL_USERS` | `8` | Max concurrent user slots (`<user>-1` .. `<user>-N`) |

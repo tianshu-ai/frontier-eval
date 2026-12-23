@@ -1,9 +1,9 @@
 """
 Harbor BaseAgent adapter for Tianshu (天枢) Agent Harness.
 
-Runs Tianshu's native `runAgentLoop` on the host (using Tianshu's bundled Node 22
-runtime and `@tianshu-ai/tianshu` package) while routing all file & shell tool calls
-into the isolated Harbor/Runta task container via a localhost aiohttp bridge.
+Runs the Tianshu agent via its WebSocket server (tianshu_server_runner.mjs) while
+routing all file & shell tool calls into the isolated Harbor/Runta task container via
+a localhost aiohttp bridge.
 
 Usage with Harbor:
   PYTHONPATH="$HOME/tianshu-frontier-harness" harbor run \
@@ -33,7 +33,6 @@ DEFAULT_NODE_BIN = os.environ.get(
     "/Applications/Tianshu.app/Contents/MacOS/node",
 )
 SERVER_RUNNER_SCRIPT = Path(__file__).resolve().parent / "tianshu_server_runner.mjs"
-EMBEDDED_RUNNER_SCRIPT = Path(__file__).resolve().parent / "tianshu_runner.mjs"
 
 # In-process + cross-process slot lease pool so concurrent trials never share the same
 # frontier-eval-N user account (prevents session archiving / bridge device collisions).
@@ -74,7 +73,7 @@ def _release_eval_slot(slot: int | None, fh: Any) -> None:
 
 
 class TianshuAgent(BaseAgent):
-    """Harbor adapter wrapping the real Tianshu Agent Harness (`runAgentLoop`)."""
+    """Harbor adapter wrapping the real Tianshu agent (server WS path)."""
 
     @staticmethod
     def name() -> str:
@@ -192,19 +191,12 @@ class TianshuAgent(BaseAgent):
         else:
             username = eval_user_base
 
-        runner_mode = str(
-            self._model_connection_kwargs.get(
-                "runner_mode", os.environ.get("TIANSHU_RUNNER_MODE", "server")
-            )
-        ).strip().lower()
         server_url = str(
             self._model_connection_kwargs.get(
                 "server_url", os.environ.get("TIANSHU_SERVER_URL", "http://localhost:3110")
             )
         )
-        runner_script = (
-            EMBEDDED_RUNNER_SCRIPT if runner_mode == "embedded" else SERVER_RUNNER_SCRIPT
-        )
+        runner_script = SERVER_RUNNER_SCRIPT
 
         run_cfg: dict[str, Any] = {
             "instruction": instruction,
@@ -247,7 +239,7 @@ class TianshuAgent(BaseAgent):
                     env=env,
                 )
                 rc = await proc.wait()
-                self.logger.info("tianshu_runner exited with code %s", rc)
+                self.logger.info("tianshu_server_runner exited with code %s", rc)
         except asyncio.CancelledError:
             if proc and proc.returncode is None:
                 proc.terminate()
