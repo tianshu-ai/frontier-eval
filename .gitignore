@@ -1,0 +1,12 @@
+# Evaluation run outputs & logs
+jobs/
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / Editor
+.DS_Store
+*.swp

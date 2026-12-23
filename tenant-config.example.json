@@ -1,0 +1,31 @@
+{
+  "plugins": {
+    "reverse-mcp": {
+      "enabled": true
+    },
+    "workboard": {
+      "enabled": false
+    },
+    "files": {
+      "enabled": false
+    },
+    "web-search": {
+      "enabled": false
+    },
+    "wiki": {
+      "enabled": false
+    },
+    "messenger": {
+      "enabled": false
+    },
+    "cron": {
+      "enabled": false
+    },
+    "board": {
+      "enabled": false
+    },
+    "datasource": {
+      "enabled": false
+    }
+  }
+}
