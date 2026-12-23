@@ -73,6 +73,25 @@ pkill -TERM -f "tianshu_server_runner"
 "${TIANSHU_NODE_BIN:-/Applications/Tianshu.app/Contents/MacOS/node}" ./abort_eval_sessions.mjs
 ```
 
+## Concurrency and the model server
+
+`CONCURRENCY` defaults to 1, and that default is load-bearing. With
+`seppia/qwen4-35b-a3b` on a single host, two concurrent trials do not
+merely run slower — they fail:
+
+| concurrency | turns | input tokens | wall clock | reward |
+|---|---|---|---|---|
+| 1 | 46 | 3.87M | 15m | **1.0** |
+| 2 | 7 | 0.29M | 6m | **0.0** |
+
+The concurrent trial stopped after 7 turns consuming 7% of the tokens,
+i.e. its stream ended before the work was done. That is the upstream
+refusing or dropping the second stream, not the model deciding to stop.
+
+Raise this only after measuring that the host can serve that many
+streams. Each concurrent trial also consumes one `frontier-eval-N`
+account, so the slot pool caps it at `TIANSHU_EVAL_PARALLEL_USERS`.
+
 ## Environment Variables
 
 | Variable | Default | Description |
