@@ -6,6 +6,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONPATH="${SCRIPT_DIR}${PYTHONPATH:+:$PYTHONPATH}"
 
 MODEL="${MODEL:-ali/deepseek-v4.1-flash-1017}"
+# Default 1: the model server handles one stream well and degrades badly
+# on two. Measured on schemelike-metacircular-eval with seppia/qwen4-35b-a3b:
+#   concurrent=1  46 turns, 3.87M in-tokens, 15m -> reward 1.0
+#   concurrent=2   7 turns, 0.29M in-tokens,  6m -> reward 0.0
+# The short run ended its stream after 7 turns, which looks like the
+# upstream cutting the connection rather than the model finishing. Raise
+# this only after checking that the host can serve N streams. Also note
+# each concurrent trial takes its own frontier-eval-N user.
 CONCURRENCY="${CONCURRENCY:-1}"
 LIMIT="${LIMIT:-1}"
 ATTEMPTS="${ATTEMPTS:-1}"
